@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eureka Rewards — Co-Branded Partner Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bebas+Neue&family=Big+Shoulders+Display:wght@600;700;800&family=Caveat:wght@500;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Playfair+Display:wght@400;500;600&family=Poppins:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ore:#12100E; --seam:#1B1815; --edge:#2C2621; --edge2:#3A322B;
+  --gold:#E3A84C; --gold-hi:#F6CE84; --patina:#4F9E8C; --rust:#C4623C;
+  --ash:#8E857A; --bone:#F3EFE7;
+  --disp:'Big Shoulders Display',system-ui,sans-serif;
+  --body:'Archivo',system-ui,sans-serif;
+  --data:'Space Mono',ui-monospace,monospace;
+  /* tenant tokens — overwritten at runtime */
+  --t-bg:#131E52; --t-surf:#1E2C68; --t-line:#33417F; --t-acc:#1FB6E8;
+  --t-ink:#FFFFFF; --t-mut:#A9B7DF; --t-disp:'Playfair Display',Georgia,serif;
+  --t-body:'Poppins',system-ui,sans-serif; --t-script:'Caveat',cursive;
+  --t-radius:18px; --t-btnrad:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0A0908;color:var(--bone);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding:22px 16px 64px}
+.shell{max-width:1200px;margin:0 auto}
+.masthead{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;
+  border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:18px}
+.masthead h1{font-family:var(--disp);font-weight:800;font-size:clamp(25px,4.4vw,40px);text-transform:uppercase;line-height:.92}
+.masthead h1 span{color:var(--gold)}
+.masthead p{color:var(--ash);font-size:13px;max-width:58ch;margin-top:6px;line-height:1.5}
+.viewtabs{display:flex;gap:4px;background:var(--seam);border:1px solid var(--edge);border-radius:2px;padding:4px;flex-wrap:wrap}
+.viewtabs button{background:none;border:0;color:var(--ash);font-family:var(--data);font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;padding:9px 13px;cursor:pointer;border-radius:1px}
+.viewtabs button.on{background:var(--gold);color:#12100E;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stage{display:none}.stage.on{display:block}
+
+/* tenant switcher */
+.tenantbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  background:var(--seam);border:1px solid var(--edge);border-radius:3px;padding:12px 15px;margin-bottom:20px}
+.tenantbar .lbl{font-family:var(--data);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ash)}
+.tenantbar .lbl b{color:var(--gold);font-weight:400}
+.tpicks{display:flex;gap:7px;flex-wrap:wrap}
+.tpick{background:var(--ore);border:1px solid var(--edge2);color:var(--ash);font-family:var(--data);font-size:10px;
+  letter-spacing:.06em;padding:8px 12px;border-radius:2px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tpick:hover{border-color:var(--gold)}
+.tpick.on{border-color:var(--gold);color:var(--bone)}
+.tswatch{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+.flowtitle{font-family:var(--data);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.flowsub{font-size:13px;color:var(--ash);line-height:1.6;max-width:74ch;margin-bottom:20px}
+
+.split{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.notes{width:300px;flex:0 0 300px}
+.notes h5{font-family:var(--data);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.nb{border-left:1px solid var(--edge2);padding-left:14px;margin-bottom:18px}
+.nb p{font-size:12px;color:var(--ash);line-height:1.6}
+.nb b{color:var(--bone)}
+.nb code{font-family:var(--data);font-size:11px;color:var(--bone);background:var(--seam);padding:1px 5px;border-radius:2px}
+
+/* ---------------- PHONE (tenant themed) ---------------- */
+.phone{width:392px;max-width:100%;border-radius:26px;overflow:hidden;background:var(--t-bg);
+  border:1px solid var(--t-line);box-shadow:0 40px 90px -30px #000;transition:background .35s,border-color .35s}
+.notch{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  font-family:var(--data);font-size:9px;color:var(--t-mut);letter-spacing:.08em}
+.pscreen{padding:0 20px 26px;min-height:660px;color:var(--t-ink)}
+
+/* co-brand lockup */
+.lockup{display:flex;align-items:center;gap:12px;padding:14px 0 18px}
+.lk-e{font-family:var(--disp);font-weight:800;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);line-height:.95}
+.lk-e small{display:block;font-family:var(--data);font-size:7.5px;letter-spacing:.26em;color:var(--t-mut);font-weight:400}
+.lk-x{font-family:var(--data);font-size:12px;color:var(--t-mut)}
+.lk-t{font-family:var(--t-disp);font-size:18px;line-height:1;letter-spacing:.01em;color:var(--t-ink)}
+.lk-t small{display:block;font-family:var(--data);font-size:7.5px;letter-spacing:.2em;color:var(--t-mut);margin-top:3px}
+.logomark{width:38px;height:38px;flex:0 0 38px;border-radius:10px;border:1px solid rgba(255,255,255,.28);
+  display:grid;place-items:center;background:rgba(255,255,255,.10);overflow:hidden}
+.logomark svg{width:100%;height:100%;display:block}
+.logomark img{width:100%;height:100%;object-fit:contain;padding:3px;display:block}
+.riverline{height:20px;margin:0 -20px 10px}
+.riverline svg{width:100%;height:100%}
+h2.big em{font-style:italic}
+h2.big em.script{font-family:var(--t-script);font-style:normal;font-weight:600;font-size:1.32em;
+  line-height:.82;display:inline-block;letter-spacing:-.005em}
+input[type=color]{padding:4px;height:44px;cursor:pointer}
+
+/* flowing-water backdrop — generated, swapped for the partner's own hero art in production */
+.phone{position:relative}
+.bgart{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bgart svg{position:absolute;inset:0;width:100%;height:100%}
+.bgart::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(78% 46% at 50% 4%,rgba(255,255,255,.09),transparent 72%)}
+.pscreen{position:relative;z-index:1}
+
+/* status + feature chips, matching the partner's pill language */
+.statuspill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 13px;font-family:var(--t-body);
+  font-size:11.5px;color:var(--t-ink);margin-bottom:14px}
+.statuspill i{width:7px;height:7px;border-radius:50%;background:var(--t-acc);display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  padding:7px 13px;font-family:var(--t-body);font-size:11px;color:var(--t-mut)}
+
+h2.big{font-family:var(--t-disp);font-size:44px;line-height:.92;margin:6px 0 12px;letter-spacing:-.01em}
+h2.big em{font-style:normal;color:var(--t-acc)}
+.eyebrow{font-family:var(--data);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--t-acc);margin-bottom:10px}
+p.lede{font-family:var(--t-body);font-weight:300;font-size:14px;color:var(--t-mut);line-height:1.7}
+
+/* three doors */
+.door{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+  background:var(--t-surf);border:1px solid var(--t-line);border-radius:var(--t-radius);padding:17px 16px;
+  margin-bottom:10px;color:var(--t-ink);font-family:var(--body);transition:border-color .2s,transform .12s}
+a.door{text-decoration:none}
+a.tbtn{text-decoration:none;text-align:center}
+.door:hover{border-color:var(--t-acc)}.door:active{transform:translateY(1px)}
+.door.primary{border-color:var(--t-acc);background:linear-gradient(180deg,rgba(255,255,255,.05),transparent)}
+.door .ic{width:42px;height:42px;flex:0 0 42px;border-radius:calc(var(--t-radius) - 4px);display:grid;place-items:center;
+  font-size:19px;background:rgba(255,255,255,.06);color:var(--t-acc)}
+.door .tx b{display:block;font-family:var(--t-disp);font-size:20px;line-height:1.05}
+.door .tx span{display:block;font-size:11.5px;color:var(--t-mut);margin-top:3px;line-height:1.45}
+.door .arrow{margin-left:auto;color:var(--t-mut);font-family:var(--data);font-size:13px}
+.door.locked .ic{color:var(--t-mut)}
+.door.locked .tx b{color:var(--t-mut)}
+
+.tbtn{display:block;width:100%;border:0;border-radius:var(--t-btnrad);padding:17px;cursor:pointer;
+  font-family:var(--t-body);font-weight:600;font-size:15px;background:var(--t-acc);color:#08142E;transition:filter .2s}
+.tbtn:hover{filter:brightness(1.12)}
+.tbtn.ghost{background:transparent;color:var(--t-ink);border:1px solid var(--t-line);font-family:var(--t-body);
+  font-size:14px;font-weight:600}
+.tbtn.ghost:hover{border-color:var(--t-acc);color:var(--t-acc)}
+.btnrow{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.tlegal{font-size:11px;color:var(--t-mut);opacity:.75;line-height:1.5;margin-top:14px}
+
+.tcard{background:var(--t-surf);border:1px solid var(--t-line);border-radius:var(--t-radius);padding:17px;margin-bottom:10px}
+.tcard.hi{border-color:var(--t-acc)}
+.tcard .k{font-family:var(--data);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--t-acc)}
+.tcard h3{font-family:var(--t-disp);font-size:23px;line-height:1.05;margin:7px 0 6px}
+.tcard p{font-size:12.5px;color:var(--t-mut);line-height:1.55}
+.bigval{font-family:var(--t-disp);font-size:58px;line-height:.85;margin:6px 0 4px;color:var(--t-ink)}
+.steps3{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.st3{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--t-line)}
+.st3:last-child{border:0}
+.st3 .n{font-family:var(--t-disp);font-size:22px;color:var(--t-acc);width:26px;flex:0 0 26px;line-height:1}
+.st3 .t{font-size:13.5px;font-weight:600}
+.st3 .t span{display:block;font-size:12px;color:var(--t-mut);font-weight:400;margin-top:3px;line-height:1.5}
+
+.handoff{text-align:center;padding:60px 0 30px}
+.handoff .spin{width:44px;height:44px;border-radius:50%;border:2px solid var(--t-line);border-top-color:var(--t-acc);
+  margin:0 auto 22px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.urlchip{font-family:var(--data);font-size:12px;color:var(--t-ink);background:var(--t-surf);border:1px solid var(--t-line);
+  border-radius:100px;padding:9px 16px;display:inline-block;margin-top:6px;word-break:break-all}
+
+.gate{background:var(--t-surf);border:1px solid var(--t-line);border-radius:var(--t-radius);padding:22px;margin-top:18px}
+.gate input{width:100%;background:var(--t-bg);border:1px solid var(--t-line);border-radius:6px;color:var(--t-ink);
+  font-family:var(--body);font-size:15px;padding:13px;margin-top:8px}
+.gate label{font-family:var(--data);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--t-mut)}
+
+/* config peek */
+.cfg{background:var(--seam);border:1px solid var(--edge);border-radius:3px;padding:16px;font-family:var(--data);
+  font-size:11px;line-height:1.85;color:var(--ash);white-space:pre;overflow-x:auto}
+.cfg b{color:var(--gold);font-weight:400}
+.cfg i{color:var(--patina);font-style:normal}
+
+/* ---------------- desktop panels ---------------- */
+.panel{background:var(--ore);border:1px solid var(--edge);border-radius:4px;overflow:hidden}
+.pbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-bottom:1px solid var(--edge);background:var(--seam)}
+.pbar .t{font-family:var(--disp);font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.04em}
+.pbar .who{font-family:var(--data);font-size:10px;color:var(--ash);letter-spacing:.08em}
+.pgrid{display:grid;grid-template-columns:1.15fr 1fr}
+@media(max-width:900px){.pgrid{grid-template-columns:1fr}}
+.pcol{padding:22px}
+.pcol+.pcol{border-left:1px solid var(--edge)}
+@media(max-width:900px){.pcol+.pcol{border-left:0;border-top:1px solid var(--edge)}}
+h3.sec{font-family:var(--data);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 5px}
+.secnote{font-size:12px;color:var(--ash);line-height:1.55;margin-bottom:14px}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+@media(max-width:760px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--seam);border:1px solid var(--edge);border-radius:2px;padding:13px}
+.stat .k{font-family:var(--data);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash)}
+.stat .v{font-family:var(--disp);font-weight:800;font-size:31px;line-height:1;margin-top:5px}
+.stat .d{font-family:var(--data);font-size:10px;color:var(--patina);margin-top:3px;line-height:1.4}
+.stat .d.neg{color:var(--rust)}.stat .d.warn{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-family:var(--data);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ash);
+  text-align:left;padding:9px 7px;border-bottom:1px solid var(--edge);font-weight:400}
+td{padding:10px 7px;border-bottom:1px solid var(--edge)}
+td.m{font-family:var(--data);font-size:11px;color:var(--ash)}
+td.num{font-family:var(--data);font-size:12px;text-align:right}
+tr.flag td{background:rgba(196,98,60,.06)}
+tr.self td{background:rgba(227,168,76,.07)}
+.pill{font-family:var(--data);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:100px;display:inline-block}
+.pill.ok{background:rgba(79,158,140,.15);color:var(--patina);border:1px solid rgba(79,158,140,.4)}
+.pill.no{background:rgba(196,98,60,.13);color:var(--rust);border:1px solid rgba(196,98,60,.4)}
+.pill.rev{background:rgba(227,168,76,.13);color:var(--gold);border:1px solid rgba(227,168,76,.4)}
+.btn{display:block;width:100%;border:0;border-radius:2px;padding:16px;cursor:pointer;font-family:var(--disp);
+  font-weight:800;font-size:18px;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#12100E;margin-top:16px}
+.btn.ghost{background:transparent;color:var(--bone);border:1px solid var(--edge2)}
+.btn:hover{background:var(--gold-hi)}.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+label.f{display:block;font-family:var(--data);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ash);margin:15px 0 6px}
+input,select{width:100%;background:var(--seam);border:1px solid var(--edge2);border-radius:2px;color:var(--bone);
+  font-family:var(--body);font-size:15px;padding:13px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.econ{background:var(--seam);border:1px solid var(--edge);border-radius:2px;padding:16px;margin-top:14px}
+.erow{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--edge);font-size:12.5px}
+.erow:last-child{border:0}
+.erow .k{color:var(--ash);font-size:12px;max-width:62%}
+.erow .v{font-family:var(--data);font-weight:700;font-size:15px}
+.erow .v.good{color:var(--patina)}.erow .v.bad{color:var(--rust)}.erow .v.warn{color:var(--gold)}
+.verdict{font-size:12.5px;line-height:1.65;background:rgba(227,168,76,.07);border:1px solid rgba(227,168,76,.28);
+  border-radius:2px;padding:13px;margin-top:14px}
+.verdict b{color:var(--gold)}
+.demoflag{background:rgba(227,168,76,.08);border:1px solid rgba(227,168,76,.3);border-radius:2px;
+  padding:9px 12px;font-family:var(--data);font-size:10px;color:var(--gold);line-height:1.6;margin-bottom:16px}
+
+/* register tablet */
+.tablet{width:510px;max-width:100%;background:var(--ore);border:1px solid var(--edge2);border-radius:14px;overflow:hidden}
+.tbar{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:var(--seam);border-bottom:1px solid var(--edge)}
+.tbar .store{font-family:var(--disp);font-weight:800;font-size:17px;text-transform:uppercase}
+.tbar .store small{display:block;font-family:var(--data);font-size:9px;letter-spacing:.13em;color:var(--gold);font-weight:400}
+.tbar .sess{font-family:var(--data);font-size:9px;color:var(--ash);text-align:right;line-height:1.7}
+.tbody{padding:24px 20px;min-height:470px;display:flex;flex-direction:column}
+.tcounter{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
+.tc{background:var(--seam);border:1px solid var(--edge);border-radius:2px;padding:11px}
+.tc .k{font-family:var(--data);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)}
+.tc .v{font-family:var(--disp);font-weight:800;font-size:26px;line-height:1;margin-top:4px}
+.tc .v.warn{color:var(--gold)}
+.scanzone{flex:1;border:1.5px solid var(--gold);border-radius:4px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:32px 20px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#231D18,transparent 70%)}
+.scanzone h4{font-family:var(--disp);font-weight:800;font-size:30px;text-transform:uppercase;line-height:.95;margin-bottom:9px}
+.scanzone p{font-size:13px;color:var(--ash);line-height:1.55;max-width:34ch}
+.scanicon{font-size:42px;color:var(--gold);margin-bottom:12px}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:sweep 1.3s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes sweep{0%{top:4%}50%{top:96%}100%{top:4%}}
+.result{border-radius:3px;padding:20px;animation:rise .35s cubic-bezier(.2,.8,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.result.ok{background:#EBE3D3;color:#221E19}
+.result.stop{background:var(--seam);border:1px solid var(--rust)}
+.result.hold{background:var(--seam);border:1px solid var(--gold)}
+.result .lbl{font-family:var(--data);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#6C6357}
+.result.stop .lbl,.result.hold .lbl{color:var(--ash)}
+.result .amt{font-family:var(--disp);font-weight:800;font-size:64px;line-height:.85;margin:4px 0 6px}
+.result.stop .amt{color:var(--rust);font-size:38px}.result.hold .amt{color:var(--gold);font-size:38px}
+.result .msg{font-size:13.5px;line-height:1.55;color:#4A443C}
+.result.stop .msg,.result.hold .msg{color:var(--ash)}
+.bigbtn{display:block;width:100%;border:0;border-radius:2px;padding:18px;cursor:pointer;font-family:var(--disp);
+  font-weight:800;font-size:20px;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#12100E;margin-top:13px}
+.bigbtn.ghost{background:transparent;color:var(--bone);border:1px solid var(--edge2);font-size:15px;padding:14px}
+.pickrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.pick{background:var(--seam);border:1px solid var(--edge);color:var(--ash);font-family:var(--data);font-size:10px;
+  letter-spacing:.07em;text-transform:uppercase;padding:9px 11px;border-radius:2px;cursor:pointer}
+.pick:hover{border-color:var(--gold);color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="masthead">
+  <div>
+    <h1>Eureka Rewards — <span>Partner Program</span></h1>
+    <p>One QR on the battery, three doors: customer, dispensary, Eureka. The customer-facing side is co-branded and re-themes per partner from a single config object. 21+ only. Demo data throughout.</p>
+  </div>
+  <div class="viewtabs">
+    <button class="on" data-stage="scan">QR · three doors</button>
+    <button data-stage="eureka">Eureka backend</button>
+    <button data-stage="reg">Register scanner</button>
+    <button data-stage="wl">White-label config</button>
+  </div>
+</div>
+
+<div class="tenantbar">
+  <div class="lbl">Partner theme — <b id="t-name">Up the River</b> · swap to see the same system re-skin</div>
+  <div class="tpicks" id="tpicks"></div>
+</div>
+
+<!-- ================= SCAN / THREE DOORS ================= -->
+<div class="stage on" id="stage-scan">
+<div class="flowtitle">The scan</div>
+<p class="flowsub">Customer or staff points a camera at the battery. The router opens co-branded to the shop that issued it and offers three ways in. Try each one.</p>
+<div class="split">
+  <div class="phone">
+    <div class="bgart" id="bgart"></div>
+    <div class="notch"><span>9:41</span><span id="n-url">rewards.eurekavapor.com/s/utr</span></div>
+    <div class="pscreen" id="pscreen"></div>
+  </div>
+  <div class="notes" id="notes"></div>
+</div>
+</div>
+
+<!-- ================= EUREKA BACKEND ================= -->
+<div class="stage" id="stage-eureka">
+<div class="flowtitle">Door 1 — Eureka backend</div>
+<p class="flowsub">Staff-gated. Every participating store, their scan volume, and the credit owed. This is the settlement close.</p>
+<div class="panel">
+  <div class="pbar"><div class="t">Settlement — August 2026</div><div class="who">J. DEVITO · FINANCE · RUN OPEN</div></div>
+  <div class="pgrid">
+    <div class="pcol">
+      <div class="demoflag">DEMO DATA — illustrative figures, not live Eureka numbers.</div>
+      <div class="statgrid">
+        <div class="stat"><div class="k">Participating doors</div><div class="v">38</div><div class="d">6 onboarding</div></div>
+        <div class="stat"><div class="k">Scans (month)</div><div class="v">4,180</div><div class="d">+22% MoM</div></div>
+        <div class="stat"><div class="k">Disallowed</div><div class="v">$2.1k</div><div class="d warn">10% — dupes + over cap</div></div>
+        <div class="stat"><div class="k">Net credit owed</div><div class="v">$18.8k</div><div class="d">to credit memo</div></div>
+      </div>
+      <h3 class="sec">All participating stores</h3>
+      <p class="secnote">Ratio is scans ÷ units invoiced. With one shared code per shop there is no per-battery dedupe, so this cap is the <b style="color:var(--bone)">only hard control you have</b>. A door can never earn more credits than it bought units; over-cap is clipped automatically and flagged.</p>
+      <table>
+        <thead><tr><th>Store</th><th>State</th><th class="num">Scans</th><th class="num">Units inv.</th><th class="num">Ratio</th><th class="num">Net credit</th><th class="num">Their net /unit</th><th></th></tr></thead>
+        <tbody>
+          <tr class="self"><td>Up the River — Ossining</td><td class="m">NY</td><td class="num">286</td><td class="num">324</td><td class="num">0.88</td><td class="num">$1,430</td><td class="num">$16.55</td><td><span class="pill ok">Clear</span></td></tr>
+          <tr><td>Curaleaf — Newark</td><td class="m">NJ</td><td class="num">340</td><td class="num">412</td><td class="num">0.83</td><td class="num">$1,700</td><td class="num">$15.87</td><td><span class="pill ok">Clear</span></td></tr>
+          <tr><td>Rise — Paterson</td><td class="m">NJ</td><td class="num">268</td><td class="num">300</td><td class="num">0.89</td><td class="num">$1,340</td><td class="num">$15.53</td><td><span class="pill ok">Clear</span></td></tr>
+          <tr><td>Gotham — Bowery</td><td class="m">NY</td><td class="num">190</td><td class="num">244</td><td class="num">0.78</td><td class="num">$950</td><td class="num">$16.11</td><td><span class="pill ok">Clear</span></td></tr>
+          <tr class="flag"><td>Ascend — Fort Lee</td><td class="m">NJ</td><td class="num">401</td><td class="num">180</td><td class="num">2.23</td><td class="num">$900</td><td class="num">$15.00</td><td><span class="pill no">Capped</span></td></tr>
+          <tr class="flag"><td>Green Room — Clifton</td><td class="m">NJ</td><td class="num">96</td><td class="num">40</td><td class="num">2.40</td><td class="num">$200</td><td class="num">$15.00</td><td><span class="pill no">Hold</span></td></tr>
+          <tr><td>Terrapin — Aurora</td><td class="m">CO</td><td class="num">22</td><td class="num">380</td><td class="num">0.06</td><td class="num">$110</td><td class="num">$19.71</td><td><span class="pill rev">Not selling</span></td></tr>
+          <tr><td>Insa — Springfield</td><td class="m">MA</td><td class="num">144</td><td class="num">210</td><td class="num">0.69</td><td class="num">$0</td><td class="num">$20.00</td><td><span class="pill rev">Verify only</span></td></tr>
+        </tbody>
+      </table>
+      <p class="secnote" style="margin-top:12px"><b style="color:var(--bone)">"Their net /unit" is the number to lead with.</b> The buyer sees a list price at reorder and never sees the credit — it posts to AP a month later. Show them effective cost per unit or a wholesale increase reads as a straight price hike.</p>
+      <p class="secnote"><b style="color:var(--bone)">Read the ratio both ways.</b> Fort Lee scanned 2.2× the pods it bought — someone's scanning without a sale attached. Aurora bought 380 units and produced 22 scans; nobody's cheating, the product never made the floor. Same column, two different phone calls.</p>
+      <button class="btn" id="settle">Approve 38 credit memos · $18,800</button>
+    </div>
+    <div class="pcol">
+      <h3 class="sec">Onboard a new partner</h3>
+      <p class="secnote">One email. The theme, the offer, and the store QR generate from this form — no design work per store.</p>
+      <label class="f">Store name</label><input value="Up the River">
+      <div class="two">
+        <div><label class="f">GM email</label><input value="hello@uptheriver914.com"></div>
+        <div><label class="f">Website</label><input value="uptheriver914.com"></div>
+      </div>
+      <div class="two">
+        <div><label class="f">Brand color</label><input value="#C89B4A"></div>
+        <div><label class="f">Discount / scan</label><input value="$5.00"></div>
+      </div>
+      <button class="btn ghost" id="magic">Send magic link</button>
+      <p class="secnote" style="margin-top:12px" id="magicmsg">Link expires in 15 minutes and binds that browser as a trusted register device for 30 days. No password, no app, no POS integration — that's why a door says yes in a hallway conversation instead of a procurement cycle.</p>
+
+      <h3 class="sec" style="margin-top:26px">Customer identity — pick one</h3>
+      <p class="secnote">One shared code per shop can't distinguish customers. If you want repeat rate, these are the options in order of cost.</p>
+      <table>
+        <thead><tr><th>Option</th><th>Cost</th><th>Gets you</th></tr></thead>
+        <tbody>
+          <tr><td>Nothing — count scans only</td><td class="m">$0</td><td class="m">Discount volume per door. No repeat measurement at all.</td></tr>
+          <tr class="self"><td>Last 4 of phone at the counter</td><td class="m">$0 · +3 sec</td><td class="m">Dedupe, repeat rate, days between visits. No printing change.</td></tr>
+          <tr><td>Short serial under the shared QR</td><td class="m">~1¢/unit</td><td class="m">Battery-level identity. Budtender keys 5 characters.</td></tr>
+          <tr><td>Unique QR per battery</td><td class="m">variable print</td><td class="m">Full identity and true one-per-battery enforcement.</td></tr>
+        </tbody>
+      </table>
+      <p class="secnote" style="margin-top:12px">Last 4 is the recommendation. It costs nothing, budtenders already do it for every other loyalty program in the state, and without <i>some</i> identifier you can't answer the one question this program exists to answer: are they coming back?</p>
+
+      <h3 class="sec" style="margin-top:26px">What the program costs</h3>
+      <div class="three">
+        <div><label class="f">Wholesale</label><input type="number" id="i-ws" value="20"></div>
+        <div><label class="f">COGS</label><input type="number" id="i-cogs" value="7"></div>
+        <div><label class="f">Credit/scan</label><input type="number" id="i-disc" value="5"></div>
+      </div>
+      <div class="two">
+        <div><label class="f">Scan rate %</label><input type="number" id="i-rate" value="80"></div>
+        <div><label class="f">Units / month</label><input type="number" id="i-units" value="8000"></div>
+      </div>
+      <div class="econ" id="econ"></div>
+      <div class="verdict" id="verdict"></div>
+
+      <h3 class="sec" style="margin-top:26px">Price &amp; discount roadmap</h3>
+      <p class="secnote">Hold the headline at $5 and let wholesale rise. The discount shrinks in real terms every year without you ever announcing a cut.</p>
+      <div class="two">
+        <div><label class="f">Annual wholesale lift %</label><input type="number" id="i-lift" value="6"></div>
+        <div><label class="f">Discount plan</label>
+          <select id="i-plan">
+            <option value="hold">Hold $5 flat — recommended</option>
+            <option value="grow">Raise $1/yr with price</option>
+            <option value="shape">Hold $5, narrow to 1st visit/week</option>
+          </select></div>
+      </div>
+      <table id="roadmap" style="margin-top:14px"></table>
+      <div class="verdict" id="rmverdict"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ================= REGISTER ================= -->
+<div class="stage" id="stage-reg">
+<div class="flowtitle">The register</div>
+<p class="flowsub">Staff scan the battery from an authenticated store session. Four seconds, no customer account required.</p>
+<div class="split">
+  <div class="tablet">
+    <div class="tbar">
+      <div class="store" id="r-store">Up the River<small>EUREKA REWARDS · PARTNER</small></div>
+      <div class="sess">REGISTER 2 · J. TORRES<br>SESSION VALID · 6H LEFT</div>
+    </div>
+    <div class="tbody">
+      <div class="tcounter">
+        <div class="tc"><div class="k">Scans today</div><div class="v" id="c-today">14</div></div>
+        <div class="tc"><div class="k">Credit accrued</div><div class="v" id="c-credit">$70</div></div>
+        <div class="tc"><div class="k">Month vs cap</div><div class="v warn" id="c-cap">286<span style="font-size:14px;color:var(--ash)">/324</span></div></div>
+      </div>
+      <div id="regbody"></div>
+    </div>
+  </div>
+  <div class="notes" id="regnotes"></div>
+</div>
+</div>
+
+<!-- ================= WHITE LABEL ================= -->
+<div class="stage" id="stage-wl">
+<div class="flowtitle">Scaling to the next 40 doors</div>
+<p class="flowsub">Nothing above is hand-built per store. One config object drives the router, the customer page, the register header and the outbound link. Adding a partner is a database row, not a design sprint.</p>
+<div class="split" style="align-items:flex-start">
+  <div style="flex:1;min-width:320px">
+    <h3 class="sec">Live brand kit</h3>
+    <p class="secnote">Move these and the phone on tab one follows. When Ryan sends real hex codes and an SVG, this is where they go.</p>
+    <div class="three" style="grid-template-columns:repeat(4,1fr)">
+      <div><label class="f">Ground</label><input type="color" id="k-bg" value="#0B2027"></div>
+      <div><label class="f">Surface</label><input type="color" id="k-surf" value="#102E36"></div>
+      <div><label class="f">Hairline</label><input type="color" id="k-line" value="#1D4650"></div>
+      <div><label class="f">Accent</label><input type="color" id="k-acc" value="#C79A4F"></div>
+    </div>
+    <div class="two">
+      <div><label class="f">Display face</label>
+        <select id="k-font">
+          <option value="'Fraunces',Georgia,serif">Fraunces — warm serif</option>
+          <option value="'Space Grotesk',sans-serif">Space Grotesk — modern</option>
+          <option value="'Bebas Neue',sans-serif">Bebas Neue — condensed</option>
+          <option value="'Big Shoulders Display',sans-serif">Big Shoulders — industrial</option>
+        </select></div>
+      <div><label class="f">Corner radius</label>
+        <select id="k-rad"><option value="10px">Soft — 10px</option><option value="2px">Sharp — 2px</option><option value="20px">Round — 20px</option></select></div>
+    </div>
+
+    <div class="two">
+      <div><label class="f">Partner logo (SVG or PNG)</label>
+        <input type="file" id="k-logo" accept="image/*" style="padding:10px;font-size:12px"></div>
+      <div><label class="f">&nbsp;</label>
+        <button class="btn ghost" id="k-logoclear" style="margin-top:0;padding:13px">Clear logo</button></div>
+    </div>
+
+    <h3 class="sec" style="margin-top:26px">Partner config — the whole tenant</h3>
+    <p class="secnote">This is the live object powering the phone on tab one. Switch partners in the bar above and watch it change.</p>
+    <div class="cfg" id="cfgbox"></div>
+  </div>
+  <div class="notes">
+    <h5>Why it's built this way</h5>
+    <div class="nb"><p><b>Custom feel, zero custom work</b><br>Color, display typeface, corner radius and voice are the four things that make a brand feel like itself. Parameterize those and a shop sees their own aesthetic, not a Eureka template with their logo pasted on.</p></div>
+    <div class="nb"><p><b>Up the River's palette is inferred, not lifted</b><br>Their site is a client-rendered app, so the exact hex codes and logo file weren't readable. The river-slate and brass come from what is real — the Hudson, Ossining's waterfront, and their own "moving forward together" language. <i>Ask Ryan for two hex codes and an SVG and it's exact in ten minutes.</i></p></div>
+    <div class="nb"><p><b>Eureka's mark never moves</b><br>The tenant owns the surface; Eureka owns a fixed lockup position and the gold. That's how real co-brand programs hold together across forty partners — the constant is what makes it read as a program instead of forty one-offs.</p></div>
+    <div class="nb"><p><b>Onboarding is the config form</b><br>The five fields in the backend's onboarding panel <i>are</i> the config. Dom fills them at the door, magic link goes out, the partner's page exists.</p></div>
+    <div class="nb"><p><b>What you still do by hand</b><br>Logo file and the offer terms. Everything else derives. Budget 10 minutes per new partner.</p></div>
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* ================= TENANTS ================= */
+const TENANTS={
+  utr:{key:"utr",name:"Up the River",city:"Ossining, NY",short:"Up the River",
+    site:"uptheriver914.com",tagline:"A premium, locally-owned cannabis boutique in Ossining",
+    bg:"#131E52",surf:"#1E2C68",line:"#33417F",acc:"#1FB6E8",ink:"#FFFFFF",mut:"#A9B7DF",
+    disp:"'Playfair Display',Georgia,serif",bodyf:"'Poppins',system-ui,sans-serif",
+    script:"'Caveat',cursive",radius:"18px",btnrad:"999px",art:true,
+    badge:["Up the","RIVER","OSSINING · NY"],status:"Now Open in Ossining, NY",
+    chips:["Free delivery in Westchester","Live menu","Boutique service"],
+    voice:{hero:"Bring the<br><em class='script'>battery back</em>",
+      sub:"Hand your Eureka battery to the team on Main Street. $5 off your pod, every visit. No app, no signup, nothing to remember.",
+      near:"Free delivery across Westchester County · (914) 960-3524"}},
+  hp:{key:"hp",name:"Highland Provisions",city:"Denver, CO",short:"Highland",
+    site:"highlandprovisions.example",tagline:"Front Range cannabis, plainly done",
+    bg:"#0F1113",surf:"#181B1F",line:"#2A2F35",acc:"#6FD3B4",ink:"#EEF2F4",mut:"#8E9AA3",
+    disp:"'Space Grotesk',sans-serif",radius:"4px",btnrad:"4px",
+    badge:["Highland","PROV.","DENVER · CO"],status:"Open daily · Highland Square",
+    chips:["Curbside pickup","Same-day delivery","Front Range grown"],
+    voice:{hero:"Bring the<br><em>battery back</em>",
+      sub:"Show your Eureka battery at the counter. $5 off your pod, every visit. Nothing to download.",
+      near:"Open until 10pm · Highland Square"}},
+  sd:{key:"sd",name:"Sundial Cannabis",city:"Springfield, MA",short:"Sundial",
+    site:"sundialcannabis.example",tagline:"Western Mass, since day one",
+    bg:"#1A0F16",surf:"#26161F",line:"#3D2430",acc:"#E9694A",ink:"#F6EAE4",mut:"#B08E92",
+    disp:"'Bebas Neue',sans-serif",radius:"2px",btnrad:"2px",
+    badge:["Sundial","CANN.","SPRINGFIELD"],status:"Open until 8pm · Springfield",
+    chips:["Veteran owned","In-store only","No rewards in MA"],
+    voice:{hero:"Know it's<br><em>the real thing</em>",
+      sub:"Scan confirms your Eureka battery is genuine and shows the lot it came from. Massachusetts rules don't permit discount programs, so there's no offer attached here.",
+      near:"Open until 8pm · Springfield"},
+    ma:true}
+};
+let T=TENANTS.utr;
+
+function applyTheme(){
+  const r=document.documentElement.style;
+  r.setProperty("--t-bg",T.bg); r.setProperty("--t-surf",T.surf); r.setProperty("--t-line",T.line);
+  r.setProperty("--t-acc",T.acc); r.setProperty("--t-ink",T.ink); r.setProperty("--t-mut",T.mut);
+  r.setProperty("--t-disp",T.disp); r.setProperty("--t-radius",T.radius);
+  r.setProperty("--t-body",T.bodyf||"'Archivo',system-ui,sans-serif");
+  r.setProperty("--t-script",T.script||T.disp);
+  r.setProperty("--t-btnrad",T.btnrad||T.radius);
+  $("bgart").innerHTML = T.art? waterArt() : "";
+  $("t-name").textContent=T.name;
+  $("r-store").innerHTML=`${T.name}<small>EUREKA REWARDS · PARTNER</small>`;
+  $("k-bg").value=T.bg;$("k-surf").value=T.surf;$("k-line").value=T.line;$("k-acc").value=T.acc;
+  $("k-font").value=T.disp;$("k-rad").value=T.radius;
+  $("cfgbox").innerHTML=cfgText();
+  renderPicks(); nav("router");
+}
+function kit(){
+  T.bg=$("k-bg").value;T.surf=$("k-surf").value;T.line=$("k-line").value;T.acc=$("k-acc").value;
+  T.disp=$("k-font").value;T.radius=$("k-rad").value;
+  const r=document.documentElement.style;
+  r.setProperty("--t-bg",T.bg);r.setProperty("--t-surf",T.surf);r.setProperty("--t-line",T.line);
+  r.setProperty("--t-acc",T.acc);r.setProperty("--t-disp",T.disp);r.setProperty("--t-radius",T.radius);
+  $("cfgbox").innerHTML=cfgText(); renderPicks(); nav("router");
+}
+function renderPicks(){
+  $("tpicks").innerHTML=Object.values(TENANTS).map(t=>
+    `<button class="tpick ${t.key===T.key?'on':''}" data-t="${t.key}">
+      <span class="tswatch" style="background:${t.acc}"></span>${t.name}</button>`).join("");
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{T=TENANTS[b.dataset.t];applyTheme();});
+}
+function cfgText(){
+  return `{
+  <b>slug</b>:        "${T.key}",
+  <b>name</b>:        "${T.name}",
+  <b>city</b>:        "${T.city}",
+  <b>website</b>:     "${T.site}",
+  <b>logo</b>:        ${T.logo?`"/partners/${T.key}/logo.svg"   <i>// uploaded ✓</i>`:`null   <i>// generated wordmark badge</i>`},
+  <b>theme</b>: {
+    <b>bg</b>:        "${T.bg}",
+    <b>surface</b>:   "${T.surf}",
+    <b>accent</b>:    "${T.acc}",
+    <b>ink</b>:       "${T.ink}",
+    <b>display</b>:   ${T.disp.replace(/'/g,'"')},
+    <b>radius</b>:    "${T.radius}"
+  },
+  <b>offer</b>: {
+    <b>value</b>:     ${T.ma?"null":"5.00"},
+    <b>appliesTo</b>: "any Eureka pod",
+    <b>limit</b>:     "1 per customer / visit",
+    <b>capBasis</b>:  "units_invoiced"
+  },
+  <b>jurisdiction</b>: "${T.city.split(", ")[1]}",
+  <b>rewardsEnabled</b>: ${T.ma?"false":"true"}   <i>${T.ma?"// MA — verification only":""}</i>
+}`;
+}
+
+/* ================= PHONE ROUTER ================= */
+/* Generated flowing-water backdrop — vertical brush ribbons and curls, built to
+   echo the partner's wave motif. In production this is one field: theme.heroArt. */
+function spiral(cx,cy,r0,turns,dir){
+  let d="",n=Math.round(turns*26);
+  for(let i=0;i<=n;i++){
+    const t=i/n, a=dir*t*turns*Math.PI*2, r=r0*(1-t*0.86);
+    const x=(cx+Math.cos(a)*r).toFixed(1), y=(cy+Math.sin(a)*r*0.92).toFixed(1);
+    d += (i?"L":"M")+x+","+y;
+  }
+  return d;
+}
+function ribbon(x,amp,phase,h){
+  let d="M"+x.toFixed(1)+",-20";
+  for(let y=0;y<=h+40;y+=44){
+    const d1=Math.sin(y/104+phase)*amp, d2=Math.sin((y+44)/104+phase)*amp;
+    d += " Q"+(x+d1*1.7).toFixed(1)+","+(y+22)+" "+(x+d2).toFixed(1)+","+(y+44);
+  }
+  return d;
+}
+function waterArt(){
+  const H=660, ink="#FFFFFF", acc=T.acc;
+  let g="";
+  const cols=[[14,15,0.4,7,.10,0],[46,11,2.1,3,.07,0],[78,19,4.0,9,.12,0],[112,9,1.2,2.5,.06,1],
+              [150,16,5.1,5,.08,0],[196,12,2.7,3.5,.06,0],[240,18,0.8,8,.11,0],[280,10,3.6,2.5,.06,1],
+              [316,15,5.6,6,.09,0],[352,12,1.9,3,.07,0],[386,17,4.4,8,.10,1]];
+  cols.forEach(([x,amp,ph,w,op,useAcc])=>{
+    g += '<path d="'+ribbon(x,amp,ph,H)+'" fill="none" stroke="'+(useAcc?acc:ink)+
+         '" stroke-width="'+w+'" stroke-linecap="round" opacity="'+op+'"/>';
+  });
+  const curls=[[62,118,17,1.7,1,.13,0],[268,206,14,1.5,-1,.11,1],[104,392,19,1.8,1,.12,0],
+               [330,300,15,1.6,-1,.10,0],[188,520,17,1.7,1,.11,1],[36,586,13,1.4,-1,.09,0],
+               [356,470,12,1.5,1,.09,0],[222,64,11,1.4,-1,.08,0]];
+  curls.forEach(([cx,cy,r,t,dir,op,useAcc])=>{
+    g += '<path d="'+spiral(cx,cy,r,t,dir)+'" fill="none" stroke="'+(useAcc?acc:ink)+
+         '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="'+op+'"/>';
+  });
+  const flecks=[[130,240,26,.09],[300,140,20,.07],[70,470,24,.08],[250,430,18,.06],
+                [170,610,22,.07],[340,600,17,.06],[210,300,15,.06]];
+  flecks.forEach(([x,y,l,op])=>{
+    g += '<path d="M'+x+','+y+' q6,'+(l*0.4).toFixed(0)+' 1,'+l+'" fill="none" stroke="'+ink+
+         '" stroke-width="2.5" stroke-linecap="round" opacity="'+op+'"/>';
+  });
+  return '<svg viewBox="0 0 400 '+H+'" preserveAspectRatio="xMidYMid slice">'+
+    '<defs><linearGradient id="wf" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="#fff" stop-opacity=".9"/>'+
+    '<stop offset="55%" stop-color="#fff" stop-opacity="1"/>'+
+    '<stop offset="100%" stop-color="#fff" stop-opacity=".35"/></linearGradient>'+
+    '<mask id="wm"><rect width="400" height="'+H+'" fill="url(#wf)"/></mask></defs>'+
+    '<g mask="url(#wm)">'+g+'</g></svg>';
+}
+
+function logoBadge(){
+  if(!T.badge && !T.logo) return "";
+  if(T.logo) return `<span class="logomark"><img src="${T.logo}" alt="${T.name} logo"></span>`;
+  const l=T.badge;
+  return `<span class="logomark"><svg viewBox="0 0 38 38">
+    <text x="19" y="12.6" text-anchor="middle" fill="${T.ink}" opacity=".85"
+      font-family="${(T.bodyf||'sans-serif').replace(/"/g,'')}" font-size="4.4" font-weight="500"
+      letter-spacing="0.5">${l[0]}</text>
+    <text x="19" y="21.4" text-anchor="middle" fill="${T.ink}"
+      font-family="${(T.bodyf||'sans-serif').replace(/"/g,'')}" font-size="7.4" font-weight="600"
+      letter-spacing="0.3">${l[1]}</text>
+    <line x1="10" y1="25" x2="28" y2="25" stroke="${T.acc}" stroke-width=".7" opacity=".8"/>
+    <text x="19" y="30.6" text-anchor="middle" fill="${T.ink}" opacity=".6"
+      font-family="${(T.bodyf||'sans-serif').replace(/"/g,'')}" font-size="3.4" font-weight="400"
+      letter-spacing="0.7">${l[2]||""}</text>
+  </svg></span>`;
+}
+function lockup(){
+  return `<div class="lockup">
+    <div class="lk-e">EUREKA<small>REWARDS</small></div>
+    <div class="lk-x">×</div>${logoBadge()}
+    <div class="lk-t">${T.name}<small>${T.city.toUpperCase()}</small></div>
+  </div>`;
+}
+function chips(){
+  return T.chips?`<div class="chips">${T.chips.map(c=>`<span class="chip">${c}</span>`).join("")}</div>`:"";
+}
+function status(){
+  return T.status?`<div class="statuspill"><i></i>${T.status}</div>`:"";
+}
+function router(){
+  return lockup()+status()+`
+  <div class="eyebrow">${T.name} · Eureka Rewards</div>
+  <h2 class="big">Where are<br><em>you headed?</em></h2>
+  <p class="lede" style="margin-bottom:18px">This code belongs to ${T.name}. Pick your door.</p>
+  <button class="door primary" data-go="customer">
+    <span class="ic">◎</span>
+    <span class="tx"><b>Customer</b><span>${T.ma?"Check your battery is genuine":"Your $5 off and how the program works"}</span></span>
+    <span class="arrow">→</span></button>
+  <a class="door" href="https://www.${T.site}" target="_blank" rel="noopener">
+    <span class="ic">▤</span>
+    <span class="tx"><b>${T.name}</b><span>Shop the live menu at ${T.site}</span></span>
+    <span class="arrow">↗</span></a>
+  <button class="door locked" data-go="gate">
+    <span class="ic">⌷</span>
+    <span class="tx"><b>Eureka</b><span>Staff only — scans, credits, settlement</span></span>
+    <span class="arrow">🔒</span></button>
+  <p class="tlegal">21+ only. Program available at participating shops. Discount is applied by the retailer and may vary or be unavailable by location.</p>`;
+}
+function customer(){
+  if(T.ma) return maCustomer();
+  return lockup()+`
+  <div class="eyebrow">${T.name} × Eureka Rewards</div>
+  <h2 class="big">${T.voice.hero}</h2>
+  <p class="lede">${T.voice.sub}</p>
+  ${chips()}
+  <div class="tcard hi" style="margin-top:20px">
+    <div class="k">Every time you come in</div>
+    <div class="bigval">$5 off</div>
+    <p>Any Eureka pod at ${T.name}.<br>One per visit — and there's no cap on visits.</p>
+  </div>
+  <div class="eyebrow" style="margin-top:22px">How it works</div>
+  <div class="steps3">
+    <div class="st3"><span class="n">1</span><span class="t">Keep your battery<span>Holding one means you've bought Eureka before.<br>That's your golden ticket to rewards.</span></span></div>
+    <div class="st3"><span class="n">2</span><span class="t">Show it at the counter<span>Staff at ${T.short} scan your battery to unlock discounts.</span></span></div>
+    <div class="st3"><span class="n">3</span><span class="t">$5 comes off, right there<span>Then bring it back next time and do it again.</span></span></div>
+  </div>
+  <div class="tcard" style="margin-top:18px">
+    <div class="k">${T.short}</div>
+    <h3>${T.tagline}</h3>
+    <p>${T.voice.near}</p>
+  </div>
+  <div class="btnrow">
+    <a class="tbtn" href="https://www.${T.site}" target="_blank" rel="noopener">Shop ${T.short}</a>
+    <button class="tbtn ghost" data-go="router">Back</button>
+  </div>
+  <p class="tlegal">21+ only. Discount applied by ${T.name} at checkout. One per customer per visit. Offer may change or end at any time.</p>`;
+}
+function maCustomer(){
+  return lockup()+`
+  <div class="eyebrow">Authenticity check</div>
+  <h2 class="big">${T.voice.hero}</h2>
+  <p class="lede">${T.voice.sub}</p>
+  <div class="tcard hi" style="margin-top:20px">
+    <div class="k">Verified</div><h3>Genuine Eureka battery</h3>
+    <p>Lot L-2608-114 · shipped to ${T.name} on Jul 22, 2026.</p>
+  </div>
+  <div class="btnrow">
+    <a class="tbtn" href="https://www.${T.site}" target="_blank" rel="noopener">Shop ${T.short}</a>
+    <button class="tbtn ghost" data-go="router">Back</button>
+  </div>
+  <p class="tlegal">21+ only. No discount, points or reward program is offered at this location.</p>`;
+}
+function gate(){
+  return lockup()+`
+  <div class="eyebrow">Restricted</div>
+  <h2 class="big">Eureka<br><em>staff only</em></h2>
+  <p class="lede">Scan volume and credit balances across every partner are commercially sensitive. This door needs a Eureka sign-in — a customer tapping it gets this screen and nothing else.</p>
+  <div class="gate">
+    <label>Work email</label>
+    <input type="text" placeholder="you@eurekavapor.com">
+    <button class="tbtn" style="margin-top:14px" id="gatego">Send sign-in link</button>
+  </div>
+  <div class="btnrow">
+    <button class="tbtn ghost" data-go="router">Back to the three doors</button>
+  </div>
+  <p class="tlegal">In production this door isn't even rendered for an unauthenticated session — it only appears when a Eureka or store session cookie is present.</p>`;
+}
+
+const NOTES={
+  router:[["One QR, three audiences","Same link, three different people scan it. The router asks once instead of guessing — and remembers, so a returning customer skips straight to their page."],["Co-branded from the first pixel","The shop's color, typeface and name are on screen before anything else. It reads as <b>their</b> program that Eureka powers, which is exactly the pitch that gets a buyer to say yes."],["Auto-route when it can","A store register session or a Eureka staff session skips the picker entirely. The three doors are the fallback for an unknown scanner, not an extra tap for everyone."],["The middle door leaves your site immediately","No interstitial, no Eureka-branded waiting room. It opens uptheriver914.com in a new tab and you are out of the way. A brand that sends traffic to a shop's own checkout is worth shelf space in a way that a brand asking for shelf space isn't."]],
+  customer:[["The whole customer job is one sentence","Bring the battery back. Everything else on the page supports that one behavior."],["Their brand, your program","Voice strings live in the tenant config too — the hero line for a Hudson Valley boutique shouldn't read like a Denver shop's."]],
+
+  gate:[["Don't put the backend behind a public QR","Cross-partner scan and credit data on a link printed on 5,000 batteries is a leak waiting to happen. Auth first, render second."]],
+  maCustomer:[["Same system, no offer","Massachusetts gets authenticity and lot lookup with zero reward language. One config flag, no separate build."]]
+};
+function setNotes(k){
+  $("notes").innerHTML=`<h5>What's happening underneath</h5>`+
+    (NOTES[k]||[]).map(n=>`<div class="nb"><p><b>${n[0]}</b><br>${n[1]}</p></div>`).join("");
+}
+const R={router,customer,gate};
+function nav(k){
+  $("pscreen").innerHTML=R[k]();
+  $("n-url").textContent = "rewards.eurekavapor.com/s/"+T.key;
+  setNotes(k==="customer"&&T.ma?"maCustomer":k);
+  document.querySelectorAll("#pscreen [data-go]").forEach(b=>b.onclick=()=>nav(b.dataset.go));
+  const g=$("gatego"); if(g) g.onclick=()=>{
+    document.querySelectorAll(".viewtabs button").forEach(x=>x.classList.toggle("on",x.dataset.stage==="eureka"));
+    document.querySelectorAll(".stage").forEach(s=>s.classList.toggle("on",s.id==="stage-eureka"));
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+}
+
+/* ================= REGISTER ================= */
+const CASES={
+  ok:{type:"ok",amt:"$5.00",lbl:"Apply at register",msg:"Customer has a Eureka battery. Ring the pod, take $5 off the line. Credit posts to Eureka automatically."},
+  dupe:{type:"hold",amt:"Already today",lbl:"No discount",msg:"Last 4 \u20228842 was credited here at 6:28 PM. One discount per customer per visit — ring at full price."},
+  cap:{type:"hold",amt:"Store at cap",lbl:"No discount",msg:"This location hit its monthly credit cap. Discounts resume Sep 1. Ring at full price."},
+  cap2:{type:"hold",amt:"Rate limit",lbl:"Paused 10 min",msg:"14 scans in the last 5 minutes from this register. Scanning is paused briefly. If this is a genuine rush, call your Eureka rep."},
+  ma:{type:"hold",amt:"No offer here",lbl:"Massachusetts",msg:"Massachusetts rules don\u2019t permit a discount program. Nothing to apply — ring at full price."}
+};
+const RNOTES={
+  idle:[["One code per shop, not per battery","The QR identifies the store, not the customer. That makes printing trivial \u2014 same code on every battery you ship to this door \u2014 but it means the scan carries no identity on its own."],["So the ratio is the only hard control","Credits can never exceed units invoiced. With no per-battery dedupe, that cap plus per-register rate limits is the entire fraud model. Guard it."],["Every scan is an invoice line","An honored scan writes a $5 liability the moment it lands. Treat the log like accounts payable, because that's what it is."]],
+  ok:[["Two records, one action","The scan writes a customer event and a credit accrual together — the customer's saved total and the store's month-end memo come from the same row."]],
+  dupe:[["This only works if you collect something","With one shared code per shop, nothing in the scan distinguishes one customer from another. Last 4 of a phone number is the cheapest identity you can add — three seconds at the counter, and it buys you dedupe, repeat rate, and days-between-visits."]],
+  cap:[["Credits can't exceed units bought","The essential control. Without it you're writing a blank check to a scanner you don't own."]],
+  cap2:[["Rate limits replace battery-level control","One shared code means you can't enforce one-per-battery. Per-register velocity limits are what's left: a burst of scans in minutes pauses the register rather than silently accruing credits."]],
+  ma:[["Fail closed, still useful","No discount, but the scanner runs. Authenticity and sell-through data have value with zero promotional content."]]
+};
+let today=14,credit=70,cap=286;
+function renderIdle(){
+  $("regbody").innerHTML=`<div class="scanzone"><div class="scanline"></div><div class="scanicon">▤</div>
+    <h4>Scan the shop code</h4><p>Scan the Up the River code at your register, confirm the customer has a Eureka battery, and apply the discount.</p>
+    <div style="margin-top:16px;width:100%;max-width:260px">
+      <label class="f" style="text-align:left">Last 4 of phone — optional</label>
+      <input type="text" placeholder="8842" maxlength="4" style="text-align:center;letter-spacing:.3em;font-family:var(--data)">
+    </div></div>
+    <div class="pickrow">
+      <button class="pick" data-c="ok">Apply discount</button>
+      <button class="pick" data-c="dupe">Same customer, already today</button>
+      <button class="pick" data-c="cap">Store at monthly cap</button>
+      <button class="pick" data-c="cap2">Register rate limit</button>
+      <button class="pick" data-c="ma">Massachusetts door</button>
+    </div>`;
+  setRNotes("idle"); bindReg();
+}
+function renderCase(k){
+  const c=CASES[k];
+  $("regbody").innerHTML=`<div class="result ${c.type}"><div class="lbl">${c.lbl}</div>
+    <div class="amt">${c.amt}</div><div class="msg">${c.msg}</div></div>
+    ${c.type==="ok"?`<button class="bigbtn" data-apply="1">Discount applied — next customer</button>`:``}
+    <button class="bigbtn ghost" data-idle="1">Back to scanner</button>`;
+  setRNotes(k); bindReg();
+}
+function setRNotes(k){
+  $("regnotes").innerHTML=`<h5>What's happening underneath</h5>`+
+    (RNOTES[k]||[]).map(n=>`<div class="nb"><p><b>${n[0]}</b><br>${n[1]}</p></div>`).join("");
+}
+function bindReg(){
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>renderCase(b.dataset.c));
+  document.querySelectorAll("[data-idle]").forEach(b=>b.onclick=renderIdle);
+  document.querySelectorAll("[data-apply]").forEach(b=>b.onclick=()=>{
+    today++;credit+=5;cap++;
+    $("c-today").textContent=today;$("c-credit").textContent="$"+credit;
+    $("c-cap").innerHTML=cap+`<span style="font-size:14px;color:var(--ash)">/324</span>`;
+    renderIdle();
+  });
+}
+
+/* ================= ECON ================= */
+function econ(){
+  const ws=+$("i-ws").value||0,cogs=+$("i-cogs").value||0,disc=+$("i-disc").value||0,
+        rate=(+$("i-rate").value||0)/100,units=+$("i-units").value||0;
+  const m0=ws-cogs, m1=ws-cogs-(disc*rate);
+  const pct=m0?Math.round((disc*rate)/m0*100):0;
+  const lift=m1>0?m0/m1:Infinity;
+  const monthly=units*rate*disc;
+  const cls=pct<15?"good":pct<30?"warn":"bad";
+  $("econ").innerHTML=`
+    <div class="erow"><span class="k">Margin per pod today</span><span class="v">$${m0.toFixed(2)}</span></div>
+    <div class="erow"><span class="k">Margin after credits</span><span class="v ${cls}">$${m1.toFixed(2)}</span></div>
+    <div class="erow"><span class="k">Share of margin given away</span><span class="v ${cls}">${pct}%</span></div>
+    <div class="erow"><span class="k">Monthly credit liability</span><span class="v">$${monthly.toLocaleString(undefined,{maximumFractionDigits:0})}</span></div>
+    <div class="erow"><span class="k">Volume needed to break even</span><span class="v ${cls}">${lift===Infinity?"impossible":"+"+Math.round((lift-1)*100)+"%"}</span></div>`;
+  let v;
+  if(m1<=0) v=`<b>Underwater.</b> At $${disc} a scan you give away more than the pod earns. Volume can't fix this.`;
+  else if(pct>=30) v=`<b>This is a price cut, not a promotion.</b> ${pct}% of margin on ${Math.round(rate*100)}% of units, indefinitely. To earn what you earned before, the program has to lift volume <b>${Math.round((lift-1)*100)}%</b>. Keep the "every visit" feel for half the money: $3 a visit with $10 on the fifth, or cap the offer at three visits per customer.`;
+  else if(pct>=15) v=`<b>Workable.</b> ${pct}% of margin, break-even at <b>+${Math.round((lift-1)*100)}%</b> volume. Watch the scan rate — it climbs as staff get trained, and every point is real money.`;
+  else v=`<b>Comfortable.</b> ${pct}% of margin, break-even at <b>+${Math.round((lift-1)*100)}%</b>. Room to raise the discount at your slowest doors instead of everywhere.`;
+  $("verdict").innerHTML=v;
+  roadmap(ws,cogs,disc,rate);
+}
+function roadmap(ws0,cogs,disc0,rate0){
+  const lift=(+$("i-lift").value||0)/100, plan=$("i-plan").value;
+  let rows="", firstPct=0, lastPct=0;
+  for(let y=0;y<4;y++){
+    const ws=ws0*Math.pow(1+lift,y);
+    const disc = plan==="grow" ? disc0+y : disc0;
+    const rate = plan==="shape" ? rate0*Math.pow(0.78,y) : rate0;
+    const m0=ws-cogs, cost=disc*rate, pct=m0?Math.round(cost/m0*100):0;
+    if(y===0) firstPct=pct; lastPct=pct;
+    const cls = pct<15?"var(--patina)":pct<30?"var(--gold)":"var(--rust)";
+    rows += `<tr><td class="m">${y===0?"Today":"Year "+y}</td>`+
+      `<td class="num">$${ws.toFixed(2)}</td>`+
+      `<td class="num">$${disc.toFixed(0)}</td>`+
+      `<td class="num">${Math.round(rate*100)}%</td>`+
+      `<td class="num" style="color:${cls}">${pct}%</td>`+
+      `<td class="num">$${(m0-cost).toFixed(2)}</td></tr>`;
+  }
+  $("roadmap").innerHTML=`<thead><tr><th></th><th class="num">Wholesale</th><th class="num">Off</th>`+
+    `<th class="num">Scan rate</th><th class="num">% margin</th><th class="num">Net margin</th></tr></thead><tbody>${rows}</tbody>`;
+  let v;
+  if(plan==="grow"){
+    v=`<b>This one goes the wrong way.</b> Raising the discount alongside price keeps the give at ${lastPct}% of margin forever — you've indexed your promo spend to your own price increases. Hold the number instead.`;
+  } else if(plan==="shape"){
+    v=`<b>Narrowing works, but it's the visible cut.</b> The headline stays $5 while eligibility tightens, dropping the give from ${firstPct}% to ${lastPct}%. Budtenders will field the complaints, so give them the line before you change it — and use the 30-day notice clause.`;
+  } else {
+    v=`<b>This is the move.</b> $5 stays $5, wholesale climbs, and the give erodes from ${firstPct}% to ${lastPct}% of margin by year three. Nobody announces anything and nobody feels a takeaway. <b>The catch:</b> your buyer sees the price increase at reorder and never sees the credit, because it lands on a different desk a month later. Put effective net cost per unit in their portal or you'll lose the account over a number you already gave back.`;
+  }
+  $("rmverdict").innerHTML=v;
+}
+["i-ws","i-cogs","i-disc","i-rate","i-units","i-lift"].forEach(id=>$(id).oninput=econ);
+$("i-plan").onchange=econ;
+
+$("settle").onclick=()=>{$("settle").textContent="38 credit memos posted · audit logged";
+  setTimeout(()=>$("settle").textContent="Approve 38 credit memos · $18,800",3000);};
+$("magic").onclick=()=>{$("magic").textContent="Link sent";
+  setTimeout(()=>$("magic").textContent="Send magic link",2600);};
+
+document.querySelectorAll(".viewtabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".viewtabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".stage").forEach(s=>s.classList.toggle("on",s.id==="stage-"+b.dataset.stage));
+});
+
+["k-bg","k-surf","k-line","k-acc","k-font","k-rad"].forEach(id=>{$(id).oninput=kit;$(id).onchange=kit;});
+$("k-logo").onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const fr=new FileReader();
+  fr.onload=()=>{T.logo=fr.result; $("cfgbox").innerHTML=cfgText(); nav("router");};
+  fr.readAsDataURL(f);
+};
+$("k-logoclear").onclick=()=>{delete T.logo;$("k-logo").value="";$("cfgbox").innerHTML=cfgText();nav("router");};
+applyTheme(); renderIdle(); econ();
+</script>
+</body>
+</html>

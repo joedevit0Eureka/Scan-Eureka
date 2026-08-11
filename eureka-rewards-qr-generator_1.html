@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eureka Rewards — Store QR Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<style>
+:root{--ore:#12100E;--seam:#1B1815;--edge:#2C2621;--edge2:#3A322B;--gold:#E3A84C;--gold-hi:#F6CE84;
+  --patina:#4F9E8C;--rust:#C4623C;--ash:#8E857A;--bone:#F3EFE7;
+  --disp:'Big Shoulders Display',sans-serif;--body:'Archivo',system-ui,sans-serif;--data:'Space Mono',monospace;
+  --acc:#1FB6E8;--ink:#131E52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A0908;color:var(--bone);font-family:var(--body);padding:24px 16px 60px}
+.shell{max-width:1080px;margin:0 auto}
+.masthead{border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:22px}
+.masthead h1{font-family:var(--disp);font-weight:800;font-size:clamp(24px,4.4vw,38px);text-transform:uppercase;line-height:.94}
+.masthead h1 span{color:var(--gold)}
+.masthead p{color:var(--ash);font-size:13px;max-width:66ch;margin-top:6px;line-height:1.55}
+.cols{display:grid;grid-template-columns:400px 1fr;gap:26px;align-items:start}
+@media(max-width:880px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--ore);border:1px solid var(--edge);border-radius:4px;padding:20px}
+h3.sec{font-family:var(--data);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.note{font-size:12px;color:var(--ash);line-height:1.6;margin-bottom:12px}
+label.f{display:block;font-family:var(--data);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ash);margin:14px 0 6px}
+input,select{width:100%;background:var(--seam);border:1px solid var(--edge2);border-radius:2px;color:var(--bone);
+  font-family:var(--body);font-size:14px;padding:12px}
+input[type=color]{padding:4px;height:42px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:2px;padding:14px;cursor:pointer;font-family:var(--disp);
+  font-weight:800;font-size:17px;letter-spacing:.07em;text-transform:uppercase;background:var(--gold);color:#12100E;margin-top:12px}
+.btn.ghost{background:transparent;color:var(--bone);border:1px solid var(--edge2)}
+.btn:hover{background:var(--gold-hi)}.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.urlout{font-family:var(--data);font-size:12.5px;color:var(--bone);background:var(--seam);border:1px solid var(--edge2);
+  border-radius:2px;padding:12px;margin-top:12px;word-break:break-all}
+.urlout b{color:var(--gold);font-weight:400}
+.warn{background:rgba(196,98,60,.1);border:1px solid rgba(196,98,60,.4);color:#E0917A;border-radius:2px;
+  padding:11px 13px;font-size:12px;line-height:1.6;margin-top:12px;display:none}
+
+/* ---- printable counter card ---- */
+.stage{background:#2A2A2E;border-radius:4px;padding:30px;display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.card{width:340px;background:var(--ink);border-radius:16px;padding:26px 22px;color:#fff;
+  font-family:'Poppins',sans-serif;text-align:center;position:relative;overflow:hidden}
+.card .co{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px}
+.card .eu{font-family:var(--disp);font-weight:800;font-size:14px;letter-spacing:.16em;color:var(--gold);line-height:.95}
+.card .eu small{display:block;font-family:var(--data);font-size:6.5px;letter-spacing:.24em;color:rgba(255,255,255,.5);font-weight:400}
+.card .x{color:rgba(255,255,255,.35);font-size:12px}
+.card .sn{font-size:15px;font-weight:600;line-height:1.1;text-align:left}
+.card .sn small{display:block;font-family:var(--data);font-size:6.5px;letter-spacing:.18em;
+  color:rgba(255,255,255,.5);font-weight:400;margin-top:3px;text-transform:uppercase}
+.card .qw{background:#fff;border-radius:12px;padding:12px;width:186px;margin:0 auto 16px}
+.card canvas{width:100%;height:auto;display:block}
+.card h4{font-size:19px;font-weight:600;line-height:1.2;margin-bottom:4px}
+.card .amt{font-size:38px;font-weight:600;color:var(--acc);line-height:1;margin:6px 0 10px}
+.card ol{text-align:left;padding-left:17px;margin:0 auto;max-width:255px}
+.card li{font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.78);margin-bottom:5px}
+.card .foot{font-family:var(--data);font-size:7.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);margin-top:16px;border-top:1px solid rgba(255,255,255,.16);padding-top:11px;line-height:1.7}
+.label{width:150px;text-align:center}
+.label .lw{background:#fff;border-radius:8px;padding:9px;width:150px}
+.label canvas{width:100%;height:auto;display:block}
+.label p{font-family:var(--data);font-size:9px;color:var(--ash);margin-top:9px;line-height:1.6}
+
+.specs{margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-family:var(--data);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ash);
+  text-align:left;padding:9px 7px;border-bottom:1px solid var(--edge);font-weight:400}
+td{padding:10px 7px;border-bottom:1px solid var(--edge);color:var(--bone);vertical-align:top}
+td.m{font-family:var(--data);font-size:11px;color:var(--ash)}
+.batch{font-family:var(--data);font-size:11.5px;line-height:1.9;color:var(--ash);background:var(--seam);
+  border:1px solid var(--edge);border-radius:2px;padding:14px;white-space:pre;overflow-x:auto;margin-top:10px}
+.batch b{color:var(--gold);font-weight:400}
+
+@media print{
+  body{background:#fff;padding:0}
+  .shell>.masthead,.panel,.specs,.label,.stage{display:none!important}
+  .printzone{display:block!important}
+  .printzone .card{page-break-inside:avoid;margin:0 auto 18px}
+}
+.printzone{display:none}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="masthead">
+  <h1>Eureka Rewards — <span>Store QR Generator</span></h1>
+  <p>One code per shop. It encodes a URL, not the offer — so you can change the discount, the theme, or shut a store off without reprinting a single battery. Generate, download, send to the label printer.</p>
+</div>
+
+<div class="cols">
+  <div class="panel">
+    <h3 class="sec">Store details</h3>
+    <p class="note">The slug becomes the URL. Keep it short, lowercase, no spaces.</p>
+    <label class="f">Store name</label><input id="f-name" value="Up the River">
+    <div class="two">
+      <div><label class="f">Slug</label><input id="f-slug" value="utr"></div>
+      <div><label class="f">State</label>
+        <select id="f-state"><option>NY</option><option>NJ</option><option>CT</option><option>CO</option><option>MA</option></select></div>
+    </div>
+    <label class="f">City</label><input id="f-city" value="Ossining, NY">
+    <div class="two">
+      <div><label class="f">Discount</label><input id="f-disc" value="$5"></div>
+      <div><label class="f">Brand color</label><input type="color" id="f-acc" value="#1FB6E8"></div>
+    </div>
+    <label class="f">Card background</label><input type="color" id="f-ink" value="#131E52">
+    <label class="f">Domain</label><input id="f-dom" value="rewards.eurekavapor.com">
+
+    <div class="urlout" id="urlout"></div>
+    <div class="warn" id="warn">QR library didn't load from the CDN. Check your connection and refresh — the codes below won't be valid until it does.</div>
+
+    <button class="btn" id="dl">Download QR (PNG, 1200px)</button>
+    <button class="btn ghost" id="pr">Print counter cards</button>
+  </div>
+
+  <div>
+    <div class="stage">
+      <div class="card" id="card">
+        <div class="co">
+          <div class="eu">EUREKA<small>REWARDS</small></div>
+          <div class="x">×</div>
+          <div class="sn" id="c-name">Up the River<small id="c-city">Ossining, NY</small></div>
+        </div>
+        <div class="qw"><canvas id="qr-card"></canvas></div>
+        <h4>Scan a customer's battery</h4>
+        <div class="amt" id="c-amt">$5 off</div>
+        <ol>
+          <li>Customer buys any Eureka pod.</li>
+          <li>Ask for their Eureka battery and scan the code.</li>
+          <li>Take the discount off the line. That's it.</li>
+        </ol>
+        <div class="foot" id="c-foot">One per customer, per visit · 21+<br>Credited to your next Eureka invoice</div>
+      </div>
+
+      <div class="label">
+        <div class="lw"><canvas id="qr-label"></canvas></div>
+        <p>BATTERY LABEL<br>20mm minimum</p>
+      </div>
+    </div>
+
+    <div class="panel specs">
+      <h3 class="sec">Print spec — battery label</h3>
+      <table>
+        <tr><td style="width:34%">Minimum size</td><td class="m">20mm / 0.8in square. Below that, scanning at arm's length on a counter gets unreliable.</td></tr>
+        <tr><td>Error correction</td><td class="m">Level Q (25%). Survives scuffing and a partially worn label — batteries live in pockets.</td></tr>
+        <tr><td>Quiet zone</td><td class="m">4 modules of clear space on all sides. Don't let artwork crowd it.</td></tr>
+        <tr><td>Contrast</td><td class="m">Dark code on light ground. Never light-on-dark, never on a gradient or photo.</td></tr>
+        <tr><td>Method</td><td class="m">Laser etch on the body, or a printed wrap label under a clear coat. Every battery to this store gets the identical code.</td></tr>
+        <tr><td>Test</td><td class="m">Print one, scan it with three different phones from 12 inches, in dim light. Do this before the full run.</td></tr>
+      </table>
+
+      <h3 class="sec" style="margin-top:24px">Batch generation</h3>
+      <p class="note">For 40 doors at once, skip this page and run it server-side — one row in, one SVG out.</p>
+      <div class="batch" id="batch"></div>
+    </div>
+  </div>
+</div>
+
+<div class="printzone" id="printzone"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const F=["f-name","f-slug","f-city","f-state","f-disc","f-acc","f-ink","f-dom"];
+let qrCard,qrLabel,qrHi;
+
+function url(){ return "https://"+$("f-dom").value.trim().replace(/^https?:\/\//,"")+"/s/"+$("f-slug").value.trim(); }
+
+function render(){
+  const u=url();
+  $("urlout").innerHTML="This QR encodes:<br><b>"+u+"</b>";
+  $("c-name").childNodes[0].nodeValue=$("f-name").value;
+  $("c-city").textContent=$("f-city").value;
+  $("c-amt").textContent=$("f-disc").value+" off";
+  document.documentElement.style.setProperty("--acc",$("f-acc").value);
+  document.documentElement.style.setProperty("--ink",$("f-ink").value);
+
+  if(typeof QRious==="undefined"){ $("warn").style.display="block"; return; }
+  const opts={value:u,level:"Q",background:"#ffffff",foreground:"#000000",padding:0};
+  qrCard  = new QRious(Object.assign({element:$("qr-card"), size:520},opts));
+  qrLabel = new QRious(Object.assign({element:$("qr-label"),size:420},opts));
+  qrHi    = new QRious(Object.assign({},opts,{size:1200}));
+
+  $("batch").innerHTML =
+`<b>// one row per door — Node, run once</b>
+import QRCode from "qrcode";
+import { createClient } from "@supabase/supabase-js";
+
+const db = createClient(URL, SERVICE_KEY);
+const { data: stores } = await db.from("stores")
+  .select("slug,name").eq("status","active");
+
+for (const s of stores) {
+  const url = \`https://${$("f-dom").value}/s/\${s.slug}\`;
+  await QRCode.toFile(\`./qr/\${s.slug}.svg\`, url, {
+    errorCorrectionLevel: "Q",
+    margin: 4,
+    type: "svg"
+  });
+}
+<b>// SVG, not PNG — the label printer will thank you</b>`;
+}
+
+$("dl").onclick=()=>{
+  if(!qrHi){ alert("QR library hasn't loaded yet."); return; }
+  const a=document.createElement("a");
+  a.href=qrHi.toDataURL("image/png");
+  a.download="eureka-rewards-"+$("f-slug").value+"-qr.png";
+  a.click();
+};
+
+$("pr").onclick=()=>{
+  const z=$("printzone");
+  z.innerHTML="";
+  for(let i=0;i<4;i++){
+    const c=$("card").cloneNode(true);
+    const cv=c.querySelector("canvas");
+    const img=new Image(); img.src=qrCard.toDataURL("image/png");
+    img.style.width="100%"; img.style.display="block";
+    cv.replaceWith(img);
+    z.appendChild(c);
+  }
+  window.print();
+};
+
+F.forEach(id=>{$(id).oninput=render;$(id).onchange=render;});
+window.addEventListener("load",render);
+render();
+</script>
+</body>
+</html>
